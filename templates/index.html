@@ -1,0 +1,182 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSINT Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>OSINT Dashboard</h1>
+        <p class="subtitle">Email & Username Intelligence Tool</p>
+
+        <!-- Search Form -->
+        <div class="search-box">
+
+            <!-- Dropdown to select search type -->
+            <select id="search-type">
+                <option value="email">Email Lookup</option>
+                <option value="username">Username Search</option>
+            </select>
+
+            <!-- Input field for the query -->
+            <input 
+                type="text" 
+                id="query" 
+                placeholder="Enter email or username..."/>
+
+            <!-- Search button -->
+            <button onclick="runSearch()">Search</button>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+
+        // SEARCH FUNCTION
+
+        async function runSearch() {
+            const query = document.getElementById('query').value.trim();
+            const type = document.getElementById('search-type').value;
+            const resultsDiv = document.getElementById('results');
+
+            // Basic validation
+            if (!query) {
+                resultsDiv.innerHTML = '<p class="error">Please enter a search term.</p>';
+                return;
+            }
+
+            // Show loading state while waiting
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = '<div class="spinner"></div>';
+
+            try {
+                if (type === 'email') {
+                    // Email still uses the original fetch approach
+                    const response = await fetch('/search', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ query, type })
+                    });
+                    const data = await response.json();
+                    displayEmailResults(data);
+
+                } else {
+                    // Username uses SSE streaming
+                    if (!query) {
+                        resultsDiv.style.display = 'block';
+                        resultsDiv.innerHTML = '<p class="error">Please enter a search term.</p>';
+                        return;
+                    }
+
+                    // Track found count for empty state message
+                    let foundCount = 0;
+
+                    const eventSource = new EventSource(`/stream_username?username=${encodeURIComponent(query)}`);
+
+                    eventSource.onmessage = function(event) {
+                        const data = JSON.parse(event.data);
+
+                        // Backend signals it's done
+                        if (data.done) {
+                            eventSource.close();
+                            if (foundCount === 0) {
+                                resultsDiv.innerHTML = '<p class="error">No accounts found for this username.</p>';
+                            }
+                            return;
+                        }
+
+                        // First result — clear spinner and add heading
+                        if (foundCount === 0) {
+                            resultsDiv.innerHTML = '<h2>Username Search Results</h2><ul class="platform-list" id="platform-results"></ul>';
+                        }
+
+                        // Append each result as it arrives
+                        foundCount++;
+                        const list = document.getElementById('platform-results');
+                        const li = document.createElement('li');
+                        li.innerHTML = `<strong>${data.platform}:</strong> Found — <a href="${data.url}" target="_blank">${data.url}</a>`;
+                        list.appendChild(li);
+                    };
+
+                    eventSource.onerror = function() {
+                        eventSource.close();
+                        if (foundCount === 0) {
+                            resultsDiv.innerHTML = '<p class="error">Search failed. Make sure the server is running.</p>';
+                        }
+                    };
+                }
+
+            } catch (error) {
+                resultsDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+        }
+
+
+        // DISPLAY: Email Results
+        function displayEmailResults(data) {
+            const resultsDiv = document.getElementById('results');
+
+            if (data.error) {
+                resultsDiv.innerHTML = `<p class="error">${data.error}</p>`;
+                return;
+            }
+
+            const repColor = {
+                'high': '#00ff88',
+                'medium': '#ff9900',
+                'low': '#ff4444',
+                'none': '#ff4444'
+            }[data.reputation] || '#888';
+
+            let html = '<h2>Email Intelligence Results</h2>';
+
+            html += `
+                <div class="email-result">
+                    <div class="result-row">
+                        <span class="label">Reputation:</span>
+                        <span style="color: ${repColor}; font-weight: bold;">
+                            ${data.reputation?.toUpperCase() || 'UNKNOWN'}
+                        </span>
+                    </div>
+                    <div class="result-row">
+                        <span class="label">Suspicious:</span>
+                        <span class="${data.suspicious ? 'found' : 'safe'}">
+                            ${data.suspicious ? 'Yes' : 'No'}
+                        </span>
+                    </div>
+                    <div class="result-row">
+                        <span class="label">Breached:</span>
+                        <span class="${data.breached ? 'found' : 'safe'}">
+                            ${data.breached ? `Yes (${data.breach_count} breach${data.breach_count !== 1 ? 'es' : ''})` : '✅ No'}
+                        </span>
+                    </div>
+                    <div class="result-row">
+                        <span class="label">Deliverable:</span>
+                        <span class="${data.deliverable ? 'safe' : 'error'}">
+                            ${data.deliverable ? 'Yes' : 'No'}
+                        </span>
+                    </div>
+                    <div class="result-row">
+                        <span class="label">Linked Profiles:</span>
+                        <span>${data.profiles?.length > 0 ? data.profiles.join(', ') : 'None found'}</span>
+                    </div>
+                </div>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }        
+
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') runSearch();
+        });
+    </script>
+
+</body>
+</html>

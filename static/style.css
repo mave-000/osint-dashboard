@@ -1,0 +1,230 @@
+
+/* Reset default browser spacing to match your prefrenc */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Base page styling */
+body {
+    background-color: #0d0d0d;
+    color: #e0e0e0;
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Main wrapper */
+.container {
+    width: 100%;
+    max-width: 800px;
+}
+
+/* Title */
+h1 {
+    font-size: 2rem;
+    color: #00ff88; /* Green — classic terminal color lmao */
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+/* Subtitle */
+.subtitle {
+    text-align: center;
+    color: #939393;
+    font-size: 0.85rem;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+}
+
+/* Search box wrapper */
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+/* Dropdown selector */
+select {
+    background-color: #1a1a1a;
+    color: #00ff88;
+    border: 1px solid #00ff88;
+    padding: 12px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    cursor: pointer;
+    outline: none;
+    border-radius: 4px;
+}
+
+/* Text input */
+input[type="text"] {
+    flex: 1; /* Takes remaining space */
+    background-color: #1a1a1a;
+    color: #e0e0e0;
+    border: 1px solid #333;
+    padding: 12px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    outline: none;
+    border-radius: 4px;
+    transition: border-color 0.2s;
+}
+
+/* Input focus effect */
+input[type="text"]:focus {
+    border-color: #00ff88;
+}
+
+/* Search button */
+button {
+    background-color: #00ff88;
+    color: #0d0d0d;
+    border: none;
+    padding: 12px 24px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Button hover effect */
+button:hover {
+    background-color: #00cc6a;
+}
+
+/* Results container */
+#results {
+    background-color: #1a1a1a;
+    border: 1px solid #222;
+    border-radius: 4px;
+    padding: 20px;
+    min-height: 100px;
+    display: none;
+}
+
+
+/* Results heading */
+#results h2 {
+    color: #00ff88;
+    margin-bottom: 16px;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Breach list */
+.breach-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.breach-list li {
+    background-color: #2a1a1a; 
+    border-left: 3px solid #ff4444;
+    padding: 12px;
+    border-radius: 2px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+/* Platform list */
+.platform-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.platform-list li {
+    padding: 10px 12px;
+    background-color: #111;
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+/* Links */
+a {
+    color: #00ff88;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Status messages */
+.loading {
+    color: #888;
+    font-style: italic;
+}
+
+.error {
+    color: #ff4444;
+}
+
+.found {
+    color: #ff9900;
+    margin-bottom: 12px;
+}
+
+.safe {
+    color: #00ff88;
+}
+
+/* Email result rows */
+.email-result {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background-color: #111;
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+.label {
+    color: #888;
+    min-width: 140px;
+}
+
+/* Loading Spinner */
+.spinner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+}
+
+.spinner::after {
+    content: '';
+    width: 40px;
+    height: 40px;
+    border: 3px solid #222;
+    border-top-color: #00ff88;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
